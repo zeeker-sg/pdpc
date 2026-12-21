@@ -75,6 +75,8 @@ REQUEST_DELAY_BASE = 1.5
 REQUEST_DELAY_JITTER = 0.5
 REQUEST_TIMEOUT = 30.0
 PDF_TIMEOUT = float(os.environ.get("PDPC_PDF_TIMEOUT", "180"))
+DOCLING_TIMEOUT = float(os.environ.get("PDPC_DOCLING_TIMEOUT", "600"))
+DO_OCR = os.environ.get("PDPC_DOCLING_OCR", "0") == "1"
 MAX_CONSECUTIVE_FAILURES = 5
 MAX_RETRIES = 3
 
@@ -482,8 +484,11 @@ def _convert_pdf_with_docling(pdf_bytes: bytes) -> str:
     resp = httpx.post(
         f"{DOCLING_SERVE_URL}/v1/convert/file",
         files={"files": ("document.pdf", pdf_bytes, "application/pdf")},
-        data={"options": json.dumps({"to_formats": ["md"]})},
-        timeout=120.0,
+        # /v1/convert/file takes individual multipart form fields; an "options"
+        # JSON blob is a silent no-op, so server defaults applied — including
+        # OCR on, which cost heavy text-native PDFs 300-390s per conversion.
+        data={"to_formats": "md", "do_ocr": "true" if DO_OCR else "false"},
+        timeout=DOCLING_TIMEOUT,
     )
     resp.raise_for_status()
     results = resp.json()

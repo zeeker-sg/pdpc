@@ -137,12 +137,30 @@ def test_convert_pdf_with_docling_posts_multipart_and_reads_markdown(mod, mock_n
         assert request.headers["content-type"].startswith("multipart/form-data; boundary=")
         body = request.read()
         assert b'name="files"' in body and b"%PDF-bytes" in body
-        assert b'name="options"' in body and b'"to_formats": ["md"]' in body
+        # /v1/convert/file takes individual form fields. The old "options" JSON
+        # blob was a silent no-op (server defaults applied, OCR stayed on) —
+        # regression guard for the 2026-12-21 fix.
+        assert b'name="to_formats"' in body and b"\r\nmd\r\n" in body
+        assert b'name="do_ocr"' in body and b"\r\nfalse\r\n" in body
+        assert b'name="options"' not in body
         return httpx.Response(200, json=[{"document": {"md_content": "# Hello"}}])
 
     seen = mock_network(handler)
     assert mod._convert_pdf_with_docling(b"%PDF-bytes") == "# Hello"
     assert len(seen) == 1
+
+
+def test_convert_pdf_with_docling_ocr_flag_sends_true(mod, mock_network, monkeypatch):
+    """PDPC_DOCLING_OCR=1 (module constant DO_OCR) flips the do_ocr form field."""
+    monkeypatch.setattr(mod, "DO_OCR", True)
+
+    def handler(request):
+        body = request.read()
+        assert b'name="do_ocr"' in body and b"\r\ntrue\r\n" in body
+        return httpx.Response(200, json=[{"document": {"md_content": "ok"}}])
+
+    mock_network(handler)
+    assert mod._convert_pdf_with_docling(b"x") == "ok"
 
 
 @pytest.mark.parametrize(
