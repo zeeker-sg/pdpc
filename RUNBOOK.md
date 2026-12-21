@@ -267,6 +267,8 @@ Actions`); local runs can use a `.env` file (auto-loaded by zeeker).
 | `PDPC_BACKFILL_RETRY_QUARANTINED` | unset | Set `1` for a one-run manual flush: ALL quarantined items become eligible regardless of TTL. |
 | `PDPC_BACKFILL_BATCH_SIZE` / `PDPC_BACKFILL_MAX_RETRIES` | `10` / `3` | enforcement_decisions batch size and quarantine cap. |
 | `PDPC_PDF_TIMEOUT` | `180` | Per-request timeout (seconds) for PDF downloads via the proxy. Large documents (Digests, Advisory Guidelines, big decisions) hit ReadTimeout at the old hardcoded 60s through the exit-node link. Shared by all 3 resources. |
+| `PDPC_DOCLING_TIMEOUT` | `600` | Per-request timeout (seconds) for docling `POST /v1/convert/file` conversions. The docling-serve sync endpoint independently 504s at its own `DOCLING_SERVE_MAX_SYNC_WAIT` (host container: `600` since 2026-12-21; upstream default 120 was the 2026-12 quarantine root cause — heavy text-native PDFs convert in ~170s with OCR off, 300-390s with OCR on). Shared by all 3 resources. |
+| `PDPC_DOCLING_OCR` | `0` | Set `1` to run docling conversions WITH OCR. Off by default since 2026-12-21: PDPC PDFs are text-native, so RapidOCR only added minutes per heavy document. A scanned/image-only PDF will come back with empty extracted text and fail the backfill with an `empty PDF text` error — set `1` for a one-off run and flag the item for review. |
 | `PDPC_GUIDANCE_BACKFILL_BATCH_SIZE` / `PDPC_GUIDANCE_BACKFILL_MAX_RETRIES` | `10` / `3` | guidance_by_topic knobs. |
 | `PDPC_REGGUIDANCE_BACKFILL_BATCH_SIZE` / `PDPC_REGGUIDANCE_BACKFILL_MAX_RETRIES` | `10` / `3` | regulatory_guidance knobs. |
 

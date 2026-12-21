@@ -164,7 +164,10 @@ def refill_from_detail_pages(
                     rid,
                     failures=failures,
                     last_error=_backfill.format_error(e)[:200],
-                    last_attempt=datetime.now(timezone.utc).isoformat(),
+                    # Stamp with the injected ``now`` (the same clock that drives
+                    # eligibility) — real-clock stamps made the TTL untestable and
+                    # time-bombed the quarantine test from 2026-12-08.
+                    last_attempt=now.isoformat(),
                 )
                 counts["details_failed"] += 1
                 if failures < max_retries:
