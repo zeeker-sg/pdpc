@@ -27,6 +27,8 @@ def _offline_and_fast(monkeypatch):
         "PDPC_DETAIL_BACKFILL_BATCH_SIZE",
         "PDPC_DETAIL_BACKFILL_MAX_RETRIES",
         "PDPC_DETAIL_BACKFILL_RECHECK",
+        "PDPC_DOCLING_TIMEOUT",
+        "PDPC_DOCLING_OCR",
     ):
         monkeypatch.delenv(var, raising=False)
 
