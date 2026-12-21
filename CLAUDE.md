@@ -46,6 +46,12 @@ uv run zeeker deploy                           # Deploy to S3
 - Per-resource knobs: `PDPC_BACKFILL_BATCH_SIZE` / `PDPC_BACKFILL_MAX_RETRIES`
   (enforcement_decisions), `PDPC_GUIDANCE_BACKFILL_*` (guidance_by_topic),
   `PDPC_REGGUIDANCE_BACKFILL_*` (regulatory_guidance).
+- `PDPC_DOCLING_TIMEOUT` — docling conversion request timeout in seconds
+  (default `600`). The docling-serve sync endpoint has its own cap too:
+  `DOCLING_SERVE_MAX_SYNC_WAIT` (host container: `600` since 2026-12-21).
+- `PDPC_DOCLING_OCR=1` — enable OCR in docling conversions (default off since
+  2026-12-21: PDPC PDFs are text-native; OCR burned 300-390s per heavy
+  document finding nothing).
 
 **Detail re-parse backfill (`resources/_detail_backfill.py`):**
 Rows are insert-only, so rows captured while a parser was broken keep their blanks.
